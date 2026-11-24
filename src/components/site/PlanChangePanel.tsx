@@ -109,11 +109,18 @@ export function PlanChangePanel({ products, addon, billing, checkoutUrl, eligibl
     <fieldset className="site-plan-options"><legend>기본 요금제</legend>
       {products.map(plan => <label key={plan.code} className={plan.code === baseCode ? 'selected' : undefined}>
         <input type="radio" name="baseCode" value={plan.code} checked={plan.code === baseCode} disabled={busy} onChange={() => { setBaseCode(plan.code); setAddonSlots(0); }} />
-        <span>{plan.name}</span><b>{won(plan.monthly_krw)}</b>
+        <span>{plan.name}</span>
+        {plan.name !== `${plan.slots}슬롯` && <small>{plan.slots}슬롯</small>}
+        {plan.list_monthly_krw != null && <small>정가 월 <del>{won(plan.list_monthly_krw)}</del></small>}
+        <b>월 {won(plan.monthly_krw)}</b>
+        {plan.promotion_label && <small>{plan.promotion_label}</small>}
       </label>)}
     </fieldset>
     {addon ? <div className="site-addon-stepper">
-      <span>추가 슬롯 <small>1개당 {won(addon.monthly_krw)} / 월 · 최대 {maxAddons}개</small></span>
+      <span>추가 슬롯
+        <small>1개당 {won(addon.monthly_krw)} / 월 · 최대 {maxAddons}개</small>
+        {addon.list_monthly_krw != null && <small>개당 정가 월 <del>{won(addon.list_monthly_krw)}</del></small>}
+      </span>
       <div role="group" aria-label="추가 슬롯 수">
         <button type="button" className="btn ghost" aria-label="추가 슬롯 줄이기" disabled={busy || addonSlots <= 0} onClick={() => setAddonSlots(n => Math.max(0, n - 1))}>−</button>
         <output aria-live="polite">{addonSlots}개</output>

@@ -37,12 +37,12 @@ const account = (role = 'OWNER') => (input: string) => {
 };
 
 describe('slot pricing data', () => {
-  it('reads the add-on product beside the base plans', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ products: [{ code: 'BASE_2', kind: 'BASE', name: '2슬롯', slots: 2, monthly_krw: 38900, promotion_label: '50% 할인', enabled: true, sort_order: 2 }],
-      addon: { code: 'ADDON_1', name: '추가 1슬롯', slots: 1, monthly_krw: 19000, max_quantity: 3 }, checkoutUrl: null, billingPeriod: 'MONTHLY' })));
+  it('reads the opening and list prices for base and add-on slots', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ products: [{ code: 'BASE_3', kind: 'BASE', name: '기본', slots: 3, monthly_krw: 99000, list_monthly_krw: 198000, promotion_label: '오픈 50% 할인', enabled: true, sort_order: 3 }],
+      addon: { code: 'ADDON_1', name: '추가 1슬롯', slots: 1, monthly_krw: 19900, list_monthly_krw: 39800, max_quantity: 3 }, checkoutUrl: null, billingPeriod: 'MONTHLY' })));
     const catalog = await subscriptionCatalog(token);
-    expect(catalog?.products[0]).toMatchObject({ code: 'BASE_2', monthly_krw: 38900 });
-    expect(catalog?.addon).toEqual({ code: 'ADDON_1', name: '추가 1슬롯', slots: 1, monthly_krw: 19000, max_quantity: 3 });
+    expect(catalog?.products[0]).toMatchObject({ code: 'BASE_3', monthly_krw: 99000, list_monthly_krw: 198000 });
+    expect(catalog?.addon).toEqual({ code: 'ADDON_1', name: '추가 1슬롯', slots: 1, monthly_krw: 19900, list_monthly_krw: 39800, max_quantity: 3 });
   });
   it('treats an add-on outside the 1-slot, 1–3 quantity rule as missing', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ products: [], addon: { code: 'ADDON_1', name: '추가', slots: 2, monthly_krw: 9900, max_quantity: 3 }, checkoutUrl: null, billingPeriod: 'MONTHLY' })));

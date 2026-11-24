@@ -37,7 +37,7 @@ export function BetaSubscriptionPanel({ beta, active, canEnroll }: {
           <h2 id="beta-title">무료 베타 플랜</h2>
           <span className="site-beta-date"><time dateTime="2027-01-31">2027.01.31</time>까지</span>
         </div>
-        <p className="site-beta-slots">기본 {beta.baseSlots}슬롯 + 추가 {beta.addonSlots}슬롯</p>
+        <p className="site-beta-slots">기본 {beta.baseSlots}슬롯{beta.addonSlots > 0 && ` + 추가 ${beta.addonSlots}슬롯`}</p>
       </div>
       <span className="site-beta-price">월 <strong>{beta.monthlyKrw}원</strong></span>
     </div>

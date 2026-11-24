@@ -5,6 +5,7 @@ export interface SubscriptionProduct {
   name: string;
   slots: number;
   monthly_krw: number;
+  list_monthly_krw?: number | null;
   promotion_label: string;
   enabled: boolean;
   sort_order: number;
@@ -15,6 +16,7 @@ export interface SubscriptionAddon {
   name: string;
   slots: number;
   monthly_krw: number;
+  list_monthly_krw?: number | null;
   max_quantity: number;
 }
 export interface SubscriptionBeta {
@@ -40,13 +42,19 @@ export function checkoutTarget(value: string | null): URL | null {
   } catch { return null; }
 }
 
+function parseListPrice(value: unknown, monthlyKrw: number): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > monthlyKrw ? value : null;
+}
+
 function parseAddon(value: unknown): SubscriptionAddon | null {
   if (!value || typeof value !== 'object') return null;
   const a = value as Partial<SubscriptionAddon>;
+  const listPrice = parseListPrice(a.list_monthly_krw, Number(a.monthly_krw));
   return typeof a.code === 'string' && typeof a.name === 'string' && a.slots === 1
     && Number.isSafeInteger(a.monthly_krw) && Number(a.monthly_krw) > 0
     && Number.isSafeInteger(a.max_quantity) && Number(a.max_quantity) >= 1 && Number(a.max_quantity) <= 3
-    ? { code: a.code, name: a.name, slots: 1, monthly_krw: Number(a.monthly_krw), max_quantity: Number(a.max_quantity) } : null;
+    ? { code: a.code, name: a.name, slots: 1, monthly_krw: Number(a.monthly_krw), max_quantity: Number(a.max_quantity),
+        ...(listPrice === null ? {} : { list_monthly_krw: listPrice }) } : null;
 }
 
 function parseBeta(value: unknown): SubscriptionBeta | null {
@@ -72,7 +80,12 @@ export async function subscriptionCatalog(accessToken: string | undefined): Prom
       && typeof p.promotion_label === 'string' && typeof p.enabled === 'boolean' && Number.isFinite(p.sort_order))) return null;
     return {
       beta: parseBeta(data.beta),
-      products: data.products.filter((p: SubscriptionProduct) => p.enabled).sort((a: SubscriptionProduct, b: SubscriptionProduct) => a.sort_order - b.sort_order),
+      products: (data.products as SubscriptionProduct[]).filter(p => p.enabled)
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map(({ list_monthly_krw, ...product }) => {
+          const listPrice = parseListPrice(list_monthly_krw, product.monthly_krw);
+          return listPrice === null ? product : { ...product, list_monthly_krw: listPrice };
+        }),
       addon: parseAddon(data.addon),
       checkoutUrl: typeof data.checkoutUrl === 'string' ? checkoutTarget(data.checkoutUrl)?.toString() ?? null : null,
       billingPeriod: 'MONTHLY',
