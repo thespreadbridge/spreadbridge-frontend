@@ -5,6 +5,37 @@
   a { color: inherit; text-decoration: none; }
   .wrap { max-width: var(--container); margin: 0 auto; padding: 0 var(--page-gutter); }
 
+  .public-trade-stats { margin-top: 24px; }
+  .public-trade-stats-panel {
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: radial-gradient(ellipse at top, var(--glow), transparent 68%), var(--bg-2);
+    padding-block: 24px 15px;
+  }
+  .public-trade-stats-values {
+    --trade-stats-unit-size: 24px;
+    position: relative; inline-size: 66.6667%; margin-inline: auto;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: center;
+  }
+  .public-trade-stats-values::before {
+    content: ""; position: absolute; inset-block: 0; left: 50%; width: 1px;
+    transform: translateX(-50%); background: var(--line-2);
+  }
+  .public-trade-stats-values > div { min-width: 0; padding-inline: 8px; container-type: inline-size; }
+  .public-trade-stats-values dt { font-size: 17px; font-weight: 650; color: var(--text-body); }
+  .public-trade-stats-value {
+    display: flex; justify-content: center; align-items: baseline; gap: .14em; white-space: nowrap;
+    margin-top: 5px; color: var(--white); font-size: clamp(60px, 5vw, 64px);
+    font-weight: 780; font-variant-numeric: tabular-nums; line-height: 1.16; letter-spacing: -.035em;
+  }
+  .public-trade-stats-unit { color: var(--link); font-size: var(--trade-stats-unit-size); letter-spacing: 0; }
+  .public-trade-stats-unavailable { font-size: 16px; margin-top: 14px; color: var(--ink-2); }
+  .public-trade-stats-basis {
+    border-top: 1px solid var(--line); margin: 16px 28px 0; padding-top: 12px;
+    color: var(--ink-2); font-size: 12px; text-align: center; line-height: 1.65; word-break: keep-all;
+  }
+  .public-trade-stats ~ .hero { padding-top: 52px; }
+
   /* ===== view state control ===== */
   .view-free, .view-paid { display: none; }
   :scope[data-view="pending"] .view-guest { display: none; }
@@ -290,6 +321,13 @@
   @media (max-width: 700px) {
     .wrap { padding-inline: 20px; }
     .hero { padding-top: 48px; }
+    .public-trade-stats { margin-top: 16px; }
+    .public-trade-stats-panel { padding-block: 18px 12px; border-radius: 13px; }
+    .public-trade-stats-values { --trade-stats-unit-size: 18px; inline-size: 100%; }
+    .public-trade-stats-values dt { font-size: 13px; }
+    .public-trade-stats-value { font-size: clamp(36px, 10vw, 40px); }
+    .public-trade-stats-basis { margin: 12px 12px 0; padding-top: 8px; font-size: 11px; text-wrap: balance; }
+    .public-trade-stats ~ .hero { padding-top: 40px; }
     .hero-grid { gap: 32px; }
     h1.hero-title { font-size: clamp(29px, 7vw, 38px); }
     .hero-sub { font-size: 15px; }

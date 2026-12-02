@@ -1,5 +1,7 @@
 import { HomeContent } from '@/components/home-v6/HomeContent';
 import { HomeExperience } from '@/components/home-v6/HomeExperience';
+import { PublicTradeStats } from '@/components/home-v6/PublicTradeStats';
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { publicPageMetadata, publicRobots } from '@/lib/seo';
 import { serverSession } from '@/lib/auth/session';
@@ -15,7 +17,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     redirect(`/api/session/google/callback/?${query}`);
   }
   const session = await serverSession();
-  return <HomeExperience>
+  return <HomeExperience tradeStats={<Suspense fallback={null}><PublicTradeStats /></Suspense>}>
     <HomeContent signedIn={session.status === 'authenticated'} subscriber={homeView(session) === 'paid'} />
   </HomeExperience>;
 }
