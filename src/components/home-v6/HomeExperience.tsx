@@ -7,7 +7,7 @@ import { useSession } from '@/components/auth/SessionProvider';
 import { homeView } from '@/lib/auth/types';
 import { MemberHome } from './MemberHome';
 
-export function HomeExperience({ children, tradeStats }: { children: ReactNode; tradeStats?: ReactNode }) {
+export function HomeExperience({ children, banner, tradeStats }: { children: ReactNode; banner?: ReactNode; tradeStats?: ReactNode }) {
   const { session, refresh } = useSession();
   const view = homeView(session);
   const [notice, setNotice] = useState('');
@@ -27,6 +27,7 @@ export function HomeExperience({ children, tradeStats }: { children: ReactNode; 
     onClick={event => { if (event.target instanceof Element) activate(event.target, event); }}
     onKeyDown={event => { if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof Element && event.target.matches('.faq-q')) activate(event.target, event); }}>
     <PublicHeader />
+    {banner}
     {tradeStats}
     {view === 'pending' ? <div className="site-container session-status" role="status"><p>회원·구독 정보를 확인하지 못했습니다.</p><button data-analytics-id="session_retry" type="button" className="btn ghost" onClick={() => void refresh()}>다시 확인</button></div> : null}
     <MemberHome />
