@@ -6,7 +6,7 @@ const state = 's'.repeat(43), codeVerifier = 'v'.repeat(64);
 const attempt = JSON.stringify({ state, codeVerifier, flow: 'DESKTOP', returnTo: '/payments/' });
 describe('OAuth and request boundaries', () => {
   it.each(['https://evil.example/', '//evil.example/', '/\\evil.example', '/api/session/', '%2F%2Fevil.example', null])('rejects external and unsupported return targets: %s', value => expect(safeReturnTo(value)).toBe('/'));
-  it('keeps supported internal return targets', () => expect(safeReturnTo('/payments/')).toBe('/payments/'));
+  it.each(['/payments/', '/beta/'])('keeps supported internal return targets: %s', value => expect(safeReturnTo(value)).toBe(value));
   it('requires the exact initiating state and a well-formed verifier', () => {
     expect(readAttempt(attempt, state)).toMatchObject({ state, codeVerifier, returnTo: '/payments/' });
     for (const [cookie, returned] of [[attempt, 'x'.repeat(43)], [undefined, state], [attempt, null], ['bad-json', state], [JSON.stringify({ state, codeVerifier: 'short', flow: 'WEB' }), state]] as const) expect(() => readAttempt(cookie, returned)).toThrow();
